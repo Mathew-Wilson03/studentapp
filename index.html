@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StudyBuddy - A student productivity app to manage tasks and schedules.">
+    <meta name="keywords" content="productivity, student, tasks, schedule, app">
+    <meta name="author" content="StudyBuddy Team">
+    <title>StudyBuddy - Student Productivity App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="https://via.placeholder.com/32">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: var(--box-shadow);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        .header-actions i {
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 0.5rem;
+        }
+
+        .header-actions i:hover {
+            color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 1rem;
+            padding-bottom: 80px;
+        }
+
+        /* Dashboard Section */
+        .dashboard {
+            margin-bottom: 2rem;
+        }
+
+        .greeting {
+            margin-bottom: 1rem;
+        }
+
+        .greeting h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .greeting p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .progress-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .progress-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: var(--box-shadow);
+        }
+
+        .progress-circle-inner {
+            width: 55px;
+            height: 55px;
+            background-color: white;
+            border-radius: 50%;
+        }
+
+        .progress-percentage {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+
+        .progress-subject {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        /* Upcoming Tasks */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .section-title h3 {
+            font-size: 1.1rem;
+        }
+
+        .section-title a {
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .section-title a:hover {
+            color: var(--secondary);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .task-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 1rem;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .task-card.high {
+            border-left-color: var(--danger);
+        }
+
+        .task-card.medium {
+            border-left-color: var(--warning);
+        }
+
+        .task-card.low {
+            border-left-color: var(--success);
+        }
+
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1rem;
+            flex: 1;
+        }
+
+        .task-priority {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            background-color: #eee;
+        }
+
+        .task-priority.high {
+            background-color: #ffebee;
+            color: var(--danger);
+        }
+
+        .task-priority.medium {
+            background-color: #fff8e1;
+            color: var(--warning);
+        }
+
+        .task-priority.low {
+            background-color: #e8f5e9;
+            color: var(--success);
+        }
+
+        .task-delete {
+            font-size: 1rem;
+            color: #666;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 0.3rem;
+        }
+
+        .task-delete:hover {
+            color: var(--danger);
+        }
+
+        .task-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .task-deadline {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .task-deadline i {
+            font-size: 0.8rem;
+        }
+
+        /* Tasks View */
+        .tasks-view {
+            display: none;
+        }
+
+        /* Settings View */
+        .settings-view {
+            display: none;
+        }
+
+        .settings-view h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .settings-option {
+            padding: 1rem;
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            margin-bottom: 0.8rem;
+            box-shadow: var(--box-shadow);
+        }
+
+        .settings-option h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .settings-option p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Add Task Button */
+        .add-task-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 20px rgba(67, 97, 238, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 200;
+        }
+
+        .add-task-btn:hover {
+            transform: scale(1.1);
+            background-color: var(--secondary);
+        }
+
+        /* Task Creation Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.3rem;
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: var(--transition);
+            z-index: 1001;
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .datetime-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .datetime-picker input {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .priority-options {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .priority-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.8rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+
+        .priority-option.active {
+            border-color: var(--primary);
+            background-color: #f0f4ff;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .priority-option.high.active {
+            border-color: var(--danger);
+            background-color: #ffebee;
+            color: var(--danger);
+        }
+
+        .priority-option.medium.active {
+            border-color: var(--warning);
+            background-color: #fff8e1;
+            color: var(--warning);
+        }
+
+        .priority-option.low.active {
+            border-color: var(--success);
+            background-color: #e8f5e9;
+            color: var(--success);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: var(--border-radius);
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #ddd;
+        }
+
+        .btn-outline:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Weekly View */
+        .weekly-view {
+            display: none;
+        }
+
+        .week-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .week-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .week-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .week-actions .btn-outline {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .week-actions i {
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .week-day {
+            margin-bottom: 1.5rem;
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 0.5rem;
+        }
+
+        .day-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .day-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .time-block {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--accent);
+        }
+
+        .time-range {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .block-task {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 0.8rem 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 150;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #666;
+            font-size: 0.8rem;
+            padding: 0.5rem;
+            min-width: 60px;
+            transition: var(--transition);
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .nav-item:hover {
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Responsive Adjustments */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+            }
+
+            .progress-container {
+                flex-wrap: nowrap;
+            }
+
+            .header-title {
+                font-size: 1.4rem;
+            }
+
+            .greeting h2,
+            .settings-view h2 {
+                font-size: 1.8rem;
+            }
+
+            .task-card {
+                padding: 1.2rem;
+            }
+
+            .modal-content {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                width: 100%;
+            }
+
+            .header {
+                padding: 0.8rem;
+            }
+
+            .header-title {
+                font-size: 1.1rem;
+            }
+
+            .header-actions i {
+                font-size: 1.1rem;
+                padding: 0.4rem;
+            }
+
+            .main-content {
+                padding: 0.8rem;
+                padding-bottom: 70px;
+            }
+
+            .greeting h2,
+            .settings-view h2 {
+                font-size: 1.3rem;
+            }
+
+            .greeting p {
+                font-size: 0.9rem;
+            }
+
+            .progress-circle {
+                width: 60px;
+                height: 60px;
+            }
+
+            .progress-circle-inner {
+                width: 45px;
+                height: 45px;
+            }
+
+            .progress-percentage {
+                font-size: 0.8rem;
+            }
+
+            .progress-subject {
+                font-size: 0.65rem;
+            }
+
+            .task-card {
+                padding: 0.8rem;
+            }
+
+            .task-title {
+                font-size: 0.95rem;
+            }
+
+            .task-details {
+                font-size: 0.85rem;
+            }
+
+            .task-delete {
+                font-size: 0.9rem;
+                padding: 0.2rem;
+            }
+
+            .add-task-btn {
+                bottom: 80px;
+                right: 1rem;
+                width: 44px;
+                height: 44px;
+                font-size: 1.2rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 1.2rem;
+            }
+
+            .modal-header h3 {
+                font-size: 1.2rem;
+            }
+
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                padding: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            .datetime-picker input {
+                min-width: 100px;
+            }
+
+            .priority-option {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .settings-option {
+                padding: 0.8rem;
+            }
+
+            .settings-option h3 {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .container {
+                width: 100%;
+            }
+
+            .header {
+                padding: 0.6rem;
+            }
+
+            .header-title {
+                font-size: 1rem;
+            }
+
+            .header-actions {
+                gap: 0.8rem;
+            }
+
+            .header-actions i {
+                font-size: 1rem;
+                padding: 0.3rem;
+            }
+
+            .main-content {
+                padding: 0.6rem;
+                padding-bottom: 60px;
+            }
+
+            .greeting h2,
+            .settings-view h2 {
+                font-size: 1.2rem;
+            }
+
+            .greeting p {
+                font-size: 0.85rem;
+            }
+
+            .progress-circle {
+                width: 55px;
+                height: 55px;
+            }
+
+            .progress-circle-inner {
+                width: 40px;
+                height: 40px;
+            }
+
+            .progress-percentage {
+                font-size: 0.75rem;
+            }
+
+            .progress-subject {
+                font-size: 0.6rem;
+            }
+
+            .task-card {
+                padding: 0.6rem;
+            }
+
+            .task-title {
+                font-size: 0.9rem;
+            }
+
+            .task-priority {
+                font-size: 0.75rem;
+                padding: 0.15rem 0.4rem;
+            }
+
+            .task-details {
+                font-size: 0.8rem;
+            }
+
+            .task-delete {
+                font-size: 0.8rem;
+                padding: 0.2rem;
+            }
+
+            .add-task-btn {
+                bottom: 70px;
+                right: 0.8rem;
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+
+            .nav-item {
+                min-width: 50px;
+                font-size: 0.75rem;
+            }
+
+            .nav-item i {
+                font-size: 1.1rem;
+            }
+
+            .modal-content {
+                padding: 1rem;
+            }
+
+            .modal-header h3 {
+                font-size: 1.1rem;
+            }
+
+            .close-btn {
+                font-size: 1.3rem;
+            }
+
+            .form-group label {
+                font-size: 0.9rem;
+            }
+
+            .datetime-picker input {
+                min-width: 90px;
+            }
+
+            .priority-option {
+                padding: 0.5rem;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .settings-option {
+                padding: 0.6rem;
+            }
+
+            .settings-option h3 {
+                font-size: 0.95rem;
+            }
+
+            .settings-option p {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">StudyBuddy</div>
+            <div class="header-actions">
+                <i class="fas fa-search" id="searchBtn" title="Search"></i>
+                <i class="fas fa-bell" id="notificationsBtn" title="Notifications"></i>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div class="dashboard-view">
+                <section class="dashboard">
+                    <div class="greeting">
+                        <h2>Hai, Friend!</h2>
+                        <p id="task-count">You have 3 tasks due today</p>
+                    </div>
+
+                    <div class="progress-container">
+                        <div class="progress-item">
+                            <div class="progress-circle" data-progress="75" style="background: conic-gradient(var(--primary) 270deg, #eee 0);">
+                                <div class="progress-circle-inner"></div>
+                            </div>
+                            <div class="progress-percentage">75%</div>
+                            <div class="progress-subject">CS101</div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-circle" data-progress="50" style="background: conic-gradient(var(--primary) 180deg, #eee 0);">
+                                <div class="progress-circle-inner"></div>
+                            </div>
+                            <div class="progress-percentage">50%</div>
+                            <div class="progress-subject">Math</div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-circle" data-progress="90" style="background: conic-gradient(var(--primary) 324deg, #eee 0);">
+                                <div class="progress-circle-inner"></div>
+                            </div>
+                            <div class="progress-percentage">90%</div>
+                            <div class="progress-subject">Literature</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="upcoming-tasks">
+                    <div class="section-title">
+                        <h3>Upcoming Tasks</h3>
+                        <a href="#">View All</a>
+                    </div>
+
+                    <div class="task-list" id="task-list">
+                        <div class="task-card high" data-task-id="0">
+                            <div class="task-header">
+                                <div class="task-title">Complete React Project</div>
+                                <div class="task-priority high">High</div>
+                                <i class="fas fa-trash-alt task-delete" title="Delete Task"></i>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-course">CS101 - Web Development</div>
+                                <div class="task-deadline">
+                                    <i class="far fa-clock"></i>
+                                    <span>Today, 5PM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="task-card medium" data-task-id="1">
+                            <div class="task-header">
+                                <div class="task-title">Linear Algebra Homework</div>
+                                <div class="task-priority medium">Medium</div>
+                                <i class="fas fa-trash-alt task-delete" title="Delete Task"></i>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-course">MATH202</div>
+                                <div class="task-deadline">
+                                    <i class="far fa-clock"></i>
+                                    <span>Tomorrow, 9AM</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="task-card low" data-task-id="2">
+                            <div class="task-header">
+                                <div class="task-title">Read Chapter 5</div>
+                                <div class="task-priority low">Low</div>
+                                <i class="fas fa-trash-alt task-delete" title="Delete Task"></i>
+                            </div>
+                            <div class="task-details">
+                                <div class="task-course">LIT101 - Modern Poetry</div>
+                                <div class="task-deadline">
+                                    <i class="far fa-clock"></i>
+                                    <span>Fri, 11:59PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Weekly View -->
+            <div class="weekly-view">
+                <div class="week-navigation">
+                    <div class="week-title">This Week</div>
+                    <div class="week-actions">
+                        <button class="btn btn-outline">Today</button>
+                        <i class="fas fa-calendar-alt" title="Calendar"></i>
+                    </div>
+                </div>
+
+                <div class="week-schedule">
+                    <div class="week-day">
+                        <div class="day-header">
+                            <div class="day-name">Monday</div>
+                            <div class="day-date">Oct 2</div>
+                        </div>
+                        <div class="time-block">
+                            <div class="time-range">9:00 AM - 10:30 AM</div>
+                            <div class="block-task">CS101 Lecture</div>
+                        </div>
+                        <div class="time-block">
+                            <div class="time-range">2:00 PM - 3:30 PM</div>
+                            <div class="block-task">Study Session: React Project</div>
+                        </div>
+                    </div>
+
+                    <div class="week-day">
+                        <div class="day-header">
+                            <div class="day-name">Tuesday</div>
+                            <div class="day-date">Oct 3</div>
+                        </div>
+                        <div class="time-block">
+                            <div class="time-range">11:00 AM - 12:30 PM</div>
+                            <div class="block-task">MATH202 Class</div>
+                        </div>
+                        <div class="time-block">
+                            <div class="time-range">4:00 PM - 5:00 PM</div>
+                            <div class="block-task">Linear Algebra HW</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks View -->
+            <div class="tasks-view">
+                <div class="section-title">
+                    <h3>All Tasks</h3>
+                </div>
+                <div class="task-list" id="tasks-view-list"></div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="settings-view">
+                <h2>Settings</h2>
+                <div class="settings-option">
+                    <h3>Theme</h3>
+                    <p>Switch between light and dark mode (not implemented).</p>
+                </div>
+                <div class="settings-option">
+                    <h3>Notifications</h3>
+                    <p>Manage notification preferences (not implemented).</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Add Task Button -->
+        <div class="add-task-btn" id="addTaskBtn">
+            <i class="fas fa-plus"></i>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active" id="dashboardViewBtn">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="nav-item" id="weeklyViewBtn">
+                <i class="fas fa-calendar-week"></i>
+                <span>Schedule</span>
+            </a>
+            <a href="#" class="nav-item" id="tasksViewBtn">
+                <i class="fas fa-tasks"></i>
+                <span>Tasks</span>
+            </a>
+            <a href="#" class="nav-item" id="settingsViewBtn">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Task Creation Modal -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Task</h3>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input type="text" id="taskTitle" placeholder="e.g. Complete React Project" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskCourse">Course/Subject</label>
+                    <input type="text" id="taskCourse" placeholder="e.g. CS101 - Web Development" required>
+                </div>
+                <div class="form-group">
+                    <label>Deadline</label>
+                    <div class="datetime-picker">
+                        <input type="date" id="taskDate" required>
+                        <input type="time" id="taskTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <div class="priority-options">
+                        <div class="priority-option high" data-priority="high">High</div>
+                        <div class="priority-option medium active" data-priority="medium">Medium</div>
+                        <div class="priority-option low" data-priority="low">Low</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskNotes">Notes</label>
+                    <textarea id="taskNotes" placeholder="Add any additional details..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskModal = document.getElementById('taskModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelModalBtn = document.getElementById('cancelModalBtn');
+        const taskForm = document.getElementById('taskForm');
+        const weeklyViewBtn = document.getElementById('weeklyViewBtn');
+        const dashboardViewBtn = document.getElementById('dashboardViewBtn');
+        const tasksViewBtn = document.getElementById('tasksViewBtn');
+        const settingsViewBtn = document.getElementById('settingsViewBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const notificationsBtn = document.getElementById('notificationsBtn');
+        const taskList = document.getElementById('task-list');
+        const tasksViewList = document.getElementById('tasks-view-list');
+        const taskCount = document.getElementById('task-count');
+        const priorityOptions = document.querySelectorAll('.priority-option');
+        const taskDateInput = document.getElementById('taskDate');
+        const taskTimeInput = document.getElementById('taskTime');
+        const dashboardView = document.querySelector('.dashboard-view');
+        const weeklyView = document.querySelector('.weekly-view');
+        const tasksView = document.querySelector('.tasks-view');
+        const settingsView = document.querySelector('.settings-view');
+
+        // Task storage (in-memory for demo)
+        let tasks = [
+            {
+                id: 0,
+                title: 'Complete React Project',
+                course: 'CS101 - Web Development',
+                deadline: new Date().toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: 'numeric', hour12: true }),
+                deadlineDate: new Date(),
+                priority: 'high'
+            },
+            {
+                id: 1,
+                title: 'Linear Algebra Homework',
+                course: 'MATH202',
+                deadline: new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: 'numeric', hour12: true }),
+                deadlineDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                priority: 'medium'
+            },
+            {
+                id: 2,
+                title: 'Read Chapter 5',
+                course: 'LIT101 - Modern Poetry',
+                deadline: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: 'numeric', hour12: true }),
+                deadlineDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+                priority: 'low'
+            }
+        ];
+
+        // Update task count
+        function updateTaskCount() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            
+            const tasksDueToday = tasks.filter(task => {
+                const taskDate = new Date(task.deadlineDate);
+                return taskDate >= today && taskDate < tomorrow;
+            }).length;
+            
+            taskCount.textContent = `You have ${tasksDueToday} task${tasksDueToday !== 1 ? 's' : ''} due today`;
+        }
+
+        // Add task to DOM
+        function addTaskToDOM(task, listElement) {
+            const taskCard = document.createElement('div');
+            taskCard.className = `task-card ${task.priority}`;
+            taskCard.dataset.taskId = task.id;
+            taskCard.innerHTML = `
+                <div class="task-header">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-priority ${task.priority}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</div>
+                    <i class="fas fa-trash-alt task-delete" title="Delete Task"></i>
+                </div>
+                <div class="task-details">
+                    <div class="task-course">${task.course}</div>
+                    <div class="task-deadline">
+                        <i class="far fa-clock"></i>
+                        <span>${task.deadline}</span>
+                    </div>
+                </div>
+            `;
+            listElement.appendChild(taskCard);
+        }
+
+        // Render tasks in both views
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasksViewList.innerHTML = '';
+            tasks.forEach(task => {
+                addTaskToDOM(task, taskList);
+                addTaskToDOM(task, tasksViewList);
+            });
+            updateTaskCount();
+        }
+
+        // Delete task
+        function deleteTask(taskId) {
+            tasks = tasks.filter(task => task.id !== parseInt(taskId));
+            renderTasks();
+        }
+
+        // Initialize tasks
+        renderTasks();
+
+        // Open Task Modal
+        addTaskBtn.addEventListener('click', () => {
+            taskModal.classList.add('active');
+        });
+
+        // Close Task Modal
+        closeModalBtn.addEventListener('click', () => {
+            taskModal.classList.remove('active');
+            taskForm.reset();
+        });
+
+        // Cancel Button in Modal
+        cancelModalBtn.addEventListener('click', () => {
+            taskModal.classList.remove('active');
+            taskForm.reset();
+        });
+
+        // Close modal when clicking outside
+        taskModal.addEventListener('click', (e) => {
+            if (e.target === taskModal) {
+                taskModal.classList.remove('active');
+                taskForm.reset();
+            }
+        });
+
+        // Handle form submission
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('taskTitle').value;
+            const course = document.getElementById('taskCourse').value;
+            const date = taskDateInput.value;
+            const time = taskTimeInput.value;
+            const priority = document.querySelector('.priority-option.active').dataset.priority;
+
+            if (!date || !time) {
+                alert('Please select both date and time.');
+                return;
+            }
+
+            const deadlineDate = new Date(`${date}T${time}`);
+            const deadline = deadlineDate.toLocaleString('en-US', {
+                weekday: 'long',
+                hour: 'numeric',
+                minute: 'numeric',
+                hour12: true
+            });
+
+            const newTask = {
+                id: tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 0,
+                title,
+                course,
+                deadline,
+                deadlineDate,
+                priority
+            };
+
+            tasks.push(newTask);
+            renderTasks();
+
+            taskModal.classList.remove('active');
+            taskForm.reset();
+        });
+
+        // Priority selection
+        priorityOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                priorityOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+            });
+        });
+
+        // Delete task event delegation
+        document.querySelectorAll('.task-list').forEach(list => {
+            list.addEventListener('click', (e) => {
+                if (e.target.classList.contains('task-delete')) {
+                    const taskId = e.target.closest('.task-card').dataset.taskId;
+                    if (confirm('Are you sure you want to delete this task?')) {
+                        deleteTask(taskId);
+                    }
+                }
+            });
+        });
+
+        // Search button
+        searchBtn.addEventListener('click', () => {
+            alert('Search functionality not implemented in this demo.');
+        });
+
+        // Notifications button
+        notificationsBtn.addEventListener('click', () => {
+            alert('Notifications not implemented in this demo.');
+        });
+
+        // Toggle views
+        function showView(activeView) {
+            [dashboardView, weeklyView, tasksView, settingsView].forEach(view => {
+                view.style.display = view === activeView ? 'block' : 'none';
+            });
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        }
+
+        // Dashboard view
+        dashboardViewBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showView(dashboardView);
+            dashboardViewBtn.classList.add('active');
+        });
+
+        // Weekly view
+        weeklyViewBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showView(weeklyView);
+            weeklyViewBtn.classList.add('active');
+        });
+
+        // Tasks view
+        tasksViewBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showView(tasksView);
+            tasksViewBtn.classList.add('active');
+        });
+
+        // Settings view
+        settingsViewBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showView(settingsView);
+            settingsViewBtn.classList.add('active');
+        });
+
+        // Natural language processing for deadline
+        document.getElementById('taskTitle').addEventListener('blur', function() {
+            const text = this.value.toLowerCase();
+            if (text.includes('tomorrow')) {
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                taskDateInput.value = tomorrow.toISOString().slice(0, 10);
+                taskTimeInput.value = '09:00';
+            } else if (text.includes('next week')) {
+                const nextWeek = new Date();
+                nextWeek.setDate(nextWeek.getDate() + 7);
+                taskDateInput.value = nextWeek.toISOString().slice(0, 10);
+                taskTimeInput.value = '09:00';
+            }
+        });
+
+        // Dynamically update progress circles
+        document.querySelectorAll('.progress-circle').forEach(circle => {
+            const progress = circle.dataset.progress;
+            circle.style.background = `conic-gradient(var(--primary) ${progress * 3.6}deg, #eee 0)`;
+        });
+    </script>
+</body>
+</html>
